@@ -81,19 +81,22 @@ const Game = (() => {
     thorn: h => FX.handle('guard', h),
   };
   const COMPANY = { wolf: 'wolf', moon: 'wolf', bird: 'magpie', skull: 'bones', fairy: 'fairy', flame: 'wisp', dragon: 'dragon' }; // icon → who at camp it concerns
+  const studyPrice = u => state.studyIntro === 'ready' && u.id === 'edge' && !state.levels.edge
+    ? 0 : costOf(u, state.levels[u.id] || 0);
   function buy(id) {
-    const u = upgradeById[id], n = state.levels[id] || 0, cost = costOf(u, n);
+    const u = upgradeById[id], n = state.levels[id] || 0, cost = studyPrice(u);
     Sfx.wake();
     if (mode !== 'camp' || wipe || !unlocked(state.levels, u) || n >= u.max) return;
     if (cost > state.gold) return Sfx.play('deny');
     state.gold -= cost; state.levels[id] = n + 1;
+    state.studyIntro = 'done';
     state.bought.push({ id, level: n + 1, cost });
     save();
     buildCamp();
     const hero = campEnts[0];
     hero.swing = .24;
     FX.handle('buy', hero);
-    FX.number(hero, '-' + cost, rgb(250, 206, 70), { life: 1 });
+    if (cost) FX.number(hero, '-' + cost, rgb(250, 206, 70), { life: 1 });
     if (SHOWS[u.icon]) SHOWS[u.icon](hero, campH);
     for (const e of campEnts) if (e.kind === COMPANY[u.icon]) FX.handle(u.icon === 'moon' ? 'howl' : 'buy', e);
     Sfx.play('buy');
@@ -123,7 +126,7 @@ const Game = (() => {
     UI.tally(before, state.gold);
     nativeFrame.home = result; // home in triumph: a moment to invite them to follow (kit/follow.js)
     if (result.kept) { FX.handle('buy', hero); FX.number(hero, '+' + result.kept, rgb(250, 206, 70), { life: 1.6 }); Sfx.play('coin'); }
-    const afford = UPGRADES.filter(u => unlocked(state.levels, u) && (state.levels[u.id] || 0) < u.max && costOf(u, state.levels[u.id] || 0) <= state.gold).length;
+    const afford = UPGRADES.filter(u => unlocked(state.levels, u) && (state.levels[u.id] || 0) < u.max && studyPrice(u) <= state.gold).length;
     UI.status(result.kind === 'won' ? `You wear its crown now. ${state.wins > 1 ? 'That is ' + state.wins + ' times you have beaten it.' : 'It took you ' + state.runs + ' runs.'} The dungeon is still there whenever you want it.`
       : afford ? `You can afford ${afford === 1 ? 'a new skill' : afford + ' new skills'}.` : campLine());
   }
@@ -173,8 +176,13 @@ const Game = (() => {
     } else if (type === 'transition') {
       Sfx.play('descend');
       wipeTo(() => { Sim.nextFloor(); Scenes.dungeon(Sim.run.floor); Effects.clear(); if (!watching) UI.status(''); });
-    } else if (type === 'dead') fall = { from: Sim.run.dieT, held: 0 };
-    else if (type === 'revive') fall = null;
+    } else if (type === 'dead') {
+      fall = { from: Sim.run.dieT, held: 0 };
+      if (!watching && state.studyIntro === 'waiting') {
+        state.studyIntro = 'ready';
+        save();
+      }
+    } else if (type === 'revive') fall = null;
     else if (type === 'over') finishRun(a[0]);
   }
   function finishRun(result) {
@@ -314,6 +322,6 @@ const Game = (() => {
   boot();
   return {
     get levels() { return levels(); }, get state() { return state; }, get mode() { return mode; }, get changingRoom() { return !!wipe; }, get watching() { return !!watching; },
-    advance, buy, descend, leave, flag, watch, point: () => Sfx.play('point'), toCamp, enter: () => beginRun(null),
+    advance, buy, studyPrice, descend, leave, flag, watch, point: () => Sfx.play('point'), toCamp, enter: () => beginRun(null),
   };
 })();

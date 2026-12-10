@@ -113,7 +113,7 @@
    const v={n,mul:(1.5**n).toFixed(2),haste:Math.round((1-.8**n)*100),crit:5+15*n,surge:20*n,echo:15*n,sunder:25*n,leech:5*n,purse:25+25*n,greed:50*n,aegis:2*n,dodge:10*n,thorns:200*n,tempo:Math.round((1-.82**n)*100),pack:1+n};
    return actorNames(ZH.SKILLS[id][1].replace(/\{(\w+)\}/g,(_,k)=>v[k]));
  }
- let branch='Might', studySignature='';
+ let branch='Might', studySignature='', lessonLearned=false;
  const selectedSkills={Might:'edge',Body:'hide',Arts:'whirl',Pack:'wolf'};
  const tree=el('tree-canvas'), treeWindow=el('tree-window');
  const treeNodes=new Map(), treeLines=new Map();
@@ -121,6 +121,10 @@
  function openStudy(){
    if(study.open)return;
    if(tab!=='field')setTab('field');
+   lessonLearned=false;
+   if(Game.mode==='camp'&&state().studyIntro==='ready'){
+     branch='Might';selectedSkills.Might='edge';
+   }
    study.showModal();
    document.body.classList.add('study-open');
    studyTrigger.setAttribute('aria-expanded','true');
@@ -186,7 +190,7 @@
  }
  function refreshStudy(){
    const s=state(),u=upgradeById[selectedSkills[branch]],rank=s.levels[u.id]||0;
-   const signature=[u.id,s.gold,Field.version,Game.mode,Game.changingRoom,Game.watching,rank].join('/');
+   const signature=[u.id,s.gold,Field.version,Game.mode,Game.changingRoom,Game.watching,rank,s.studyIntro,lessonLearned].join('/');
    if(signature===studySignature)return;
    studySignature=signature;
    setText('learned','已研习 '+UPGRADES.filter(item=>s.levels[item.id]>0).length+' / '+UPGRADES.length+' 项');
@@ -207,16 +211,26 @@
    }
    if(rank)effect(rank<u.max?'当前':'',rank);
    if(rank<u.max)effect(rank?'下一级':'',rank+1);
-   const cost=costOf(u,rank),open=unlocked(s.levels,u),inCamp=Game.mode==='camp';
+   const cost=Game.studyPrice(u),open=unlocked(s.levels,u),inCamp=Game.mode==='camp';
+   const starter=inCamp&&s.studyIntro==='ready'&&u.id==='edge',completed=lessonLearned&&u.id==='edge';
    let condition='';
    if(!inCamp)condition=(Game.watching?'回放':'战斗')+'已暂停，归营后可研习';
+   else if(completed)condition='已学会合击训练，合击伤害提升至 '+num(heroStats(s.levels).dmg)+'。';
+   else if(starter)condition='点下方按钮，学习第一招。';
    else if(!open)condition='前置 · '+skillName(u.needs)+' '+(u.rank||1)+' 级';
    else if(rank<u.max&&s.gold<cost)condition='还差 '+num(cost-s.gold)+' 金币';
    setText('skill-condition',condition);
-   setText('study-buy',rank===u.max?'已精通':'研习 · '+num(cost)+' 金币');
-   el('study-buy').disabled=!inCamp||Game.changingRoom||rank>=u.max||!open||s.gold<cost;
+   setText('study-buy',completed?'完成 · 返回营地':starter?'免费研习 · 合击训练':rank===u.max?'已精通':'研习 · '+num(cost)+' 金币');
+   el('study-buy').disabled=!completed&&(!inCamp||Game.changingRoom||rank>=u.max||!open||s.gold<cost);
  }
- el('study-buy').onclick=()=>{UI.actions.buy(selectedSkills[branch]);paint();};
+ el('study-buy').onclick=()=>{
+   const id=selectedSkills[branch];
+   if(lessonLearned&&id==='edge'){closeStudy();return;}
+   const firstLesson=state().studyIntro==='ready'&&id==='edge';
+   UI.actions.buy(id);
+   if(firstLesson&&state().levels.edge===1)lessonLearned=true;
+   paint();
+ };
  function turntable(id,label){
    const board=mk('div','turntable'),model=plate(id);let frame=0;
    function turn(n){frame=(n+8000)%8;model.style.backgroundPositionX=(frame/7*100)+'%';}
@@ -305,6 +319,10 @@
  }
  function paint(){
    const s=state(),r=run(),o=Field.options, replay=Game.watching;
+   const invite=Game.mode==='camp'&&tab==='field'&&!study.open&&!Game.changingRoom&&s.studyIntro==='ready';
+   el('study-invitation').hidden=!invite;
+   if(invite)studyTrigger.setAttribute('aria-describedby','study-invitation');
+   else studyTrigger.removeAttribute('aria-describedby');
    if(r?.phase==='reviveChoice'&&!replay&&!revival.open){
      setText('revival-floor','地下 '+r.floor+' 层');
      el('revival-portrait').style.backgroundImage='url(assets/plates/'+(Field.armor==='moon'?'hero_moon':'hero')+'.png)';

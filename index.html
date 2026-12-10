@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101013"><title>再下一层 · 精灵探险</title>
-<link rel="icon" href="assets/ui/compass.png"><link rel="stylesheet" href="screen.css?v=revive-4">
+<link rel="icon" href="assets/ui/compass.png"><link rel="stylesheet" href="screen.css?v=study-intro-1">
 </head><body><div class="device">
 <header class="mast">
  <div class="identity"><div class="emblem"><img src="assets/ui/compass.png" alt=""></div><div><h1>再下一层</h1><div id="journey" class="quiet">精灵探险手册</div></div></div>
@@ -25,7 +25,10 @@
 <section class="page" id="guide-page" hidden><div class="page-title"><h2>精灵图鉴</h2><span id="discovered"></span></div><div class="segmented" id="filters"></div><div id="gallery" class="gallery"></div></section>
 <section class="page" id="log-page" hidden><div class="page-title"><h2>探险记录</h2><span>最近 40 次</span></div><div id="history-list" class="list"></div></section>
 </main>
-<nav class="dock" aria-label="游戏导航"><button data-tab="field" aria-current="page"><img src="assets/ui/compass.png" alt="">探险</button><button data-tab="skills" aria-haspopup="dialog" aria-controls="study" aria-expanded="false"><img src="assets/ui/leaf.png" alt="">研习</button><button data-tab="guide"><img src="assets/ui/book.png" alt="">图鉴</button><button data-tab="log"><img src="assets/ui/scroll.png" alt="">记录</button></nav>
+<nav class="dock" aria-label="游戏导航">
+ <p id="study-invitation" role="status" hidden><strong>点「研习」，学会第一招</strong><span>营地免费传授「合击训练」，永久提升合击伤害。</span></p>
+ <button data-tab="field" aria-current="page"><img src="assets/ui/compass.png" alt="">探险</button><button data-tab="skills" aria-haspopup="dialog" aria-controls="study" aria-expanded="false"><img src="assets/ui/leaf.png" alt="">研习</button><button data-tab="guide"><img src="assets/ui/book.png" alt="">图鉴</button><button data-tab="log"><img src="assets/ui/scroll.png" alt="">记录</button>
+</nav>
 </div><dialog id="sheet"><div class="dialog-head"><h2 id="sheet-title"></h2><button id="close" aria-label="关闭">×</button></div><div id="sheet-body"></div></dialog>
 <dialog id="study" aria-labelledby="study-title" autofocus>
  <section class="study-panel">
@@ -42,7 +45,7 @@
    <div class="skill-heading"><h3 id="skill-name"></h3><span id="skill-rank"></span></div>
    <div id="skill-effects"></div>
   </section>
-  <footer class="study-foot"><p id="skill-condition"></p><button id="study-buy"></button></footer>
+  <footer class="study-foot"><p id="skill-condition" role="status"></p><button id="study-buy"></button></footer>
  </section>
 </dialog>
 <dialog id="revival" aria-labelledby="revival-title" aria-describedby="revival-copy">
@@ -80,7 +83,7 @@
 <script src="game/game/creatures.js"></script>
 <script src="game/kit/effects.js"></script>
 <script src="game/game/fx.js"></script>
-<script src="game/game/save.js"></script>
-<script src="game/game/main.js?v=revive-4"></script>
-<script src="screen.js?v=revive-4"></script>
+<script src="game/game/save.js?v=study-intro-1"></script>
+<script src="game/game/main.js?v=study-intro-1"></script>
+<script src="screen.js?v=study-intro-1"></script>
 </body></html>

@@ -207,3 +207,8 @@ select{background:#252229;border:1px solid var(--line);padding:7px}
 #revival-floor{font-size:13px;color:#d8b57c}
 #revival-title{font:700 25px/1.4 DungeonSerif,"Songti SC",serif}
 #revival-copy{font-size:15px;line-height:1.6;color:#d4cad4;margin:2px 0 7px}
+#study-invitation{grid-column:1/-1;position:relative;display:grid;gap:3px;margin:0 0 6px;padding:9px 13px;border:1px solid #a78557;border-radius:4px;background:#30291f;color:#f2d39f;line-height:1.45}
+#study-invitation strong{font-size:15px}
+#study-invitation span{color:#dbcebc;font-size:13px}
+#study-invitation::after{content:"";position:absolute;bottom:-5px;left:calc(37.5% - 4px);width:8px;height:8px;background:#30291f;border:solid #a78557;border-width:0 1px 1px 0;transform:rotate(45deg)}
+.dock [data-tab="skills"][aria-describedby]{border-color:#efc580;background:#3e3224;color:#f7dba5;box-shadow:inset 0 -2px #c49b61}

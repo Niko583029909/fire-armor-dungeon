@@ -12,7 +12,7 @@ const Save = (() => {
   const career = () => 'c' + Math.random().toString(36).slice(2, 8);
   // career names this save's sequence of runs in their recordings. bought lists what was bought since
   // the last run. wins counts the times the last floor was cleared. refund is gold handed back by a change of rules that the player has not been told of yet.
-  const fresh = () => ({ v: VERSION, gold: 0, levels: {}, best: 1, runs: 0, start: 1, speed: 1, auto: 0, muted: false, career: career(), bought: [], refund: 0, wins: 0 });
+  const fresh = () => ({ v: VERSION, gold: 0, levels: {}, best: 1, runs: 0, start: 1, speed: 1, auto: 0, muted: false, career: career(), bought: [], refund: 0, wins: 0, studyIntro: 'waiting' });
 
   function refundOldShop(saved) {
     let refund = 0;
@@ -29,6 +29,9 @@ const Save = (() => {
       const saved = Vault.read(KEY,null);
       if (saved && !saved.v) refundOldShop(saved);
       Object.assign(state, saved, { v: VERSION });
+      if (Object.values(state.levels).some(rank => rank > 0)) state.studyIntro = 'done';
+      else if (saved && !saved.studyIntro && Recordings.all.some(rec => rec.career === state.career &&
+        (rec.result?.kind === 'dead' || rec.decisions?.some(d => d.do === 'revive')))) state.studyIntro = 'ready';
     } catch (err) { /* storage unavailable or unreadable: play without it */ }
     return state;
   }
