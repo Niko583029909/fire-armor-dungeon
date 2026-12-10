@@ -60,18 +60,20 @@ select{background:#252229;border:1px solid var(--line);padding:7px}
   --muted:#b5acba;--border:#45404c;--panel:#211e27;
   color:#eee8dd;position:fixed;inset:0;padding:0;margin:auto;
   width:min(100%,530px);height:100%;height:100dvh;max-width:none;max-height:none;
-  border:0;border-radius:0;background:transparent;box-shadow:none;overflow:hidden;
+  /* A scrolling dialog lets Safari follow the close button beyond the right edge. */
+  border:0;border-radius:0;background:transparent;box-shadow:none;
+  overflow:visible;overflow:clip;clip-path:inset(0);
 }
 #study::backdrop{background:rgb(5 4 8 / 27%)}
 @media(min-width:600px){
-  #study{height:calc(100dvh - 24px);border-radius:8px}
+  #study{height:calc(100dvh - 24px);border-radius:8px;clip-path:inset(0 round 8px)}
 }
 .study-panel{
-  width:75%;height:100%;margin-left:auto;display:flex;flex-direction:column;
+  position:absolute;top:0;right:0;bottom:0;width:75%;min-width:0;display:flex;flex-direction:column;
   background:var(--panel);border-left:1px solid #70604e;box-shadow:-6px 0 22px #08070c80;
-  padding-top:env(safe-area-inset-top);overflow:auto;overscroll-behavior:contain;
-  animation:study-enter .24s cubic-bezier(.2,.75,.24,1) both;
+  padding-top:env(safe-area-inset-top);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
 }
+#study.entering .study-panel{animation:study-enter .24s cubic-bezier(.2,.75,.24,1)}
 #study.closing .study-panel{animation:study-exit .18s ease-in both}
 @keyframes study-enter{from{transform:translateX(100%)}to{transform:translateX(0)}}
 @keyframes study-exit{from{transform:translateX(0)}to{transform:translateX(100%)}}
@@ -147,7 +149,7 @@ select{background:#252229;border:1px solid var(--line);padding:7px}
   .study-foot{padding-top:2px}
 }
 @media(prefers-reduced-motion:reduce){
-  .study-panel,#study.closing .study-panel{animation:none}
+  #study.entering .study-panel,#study.closing .study-panel{animation:none}
   .viewport canvas{transition:none}
 }
 .armor-viewer{display:grid;gap:8px}

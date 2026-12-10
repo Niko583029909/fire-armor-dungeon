@@ -106,6 +106,7 @@
    document.body.classList.add('study-open');
    studyTrigger.setAttribute('aria-expanded','true');
    buildTree();
+   study.classList.add('entering');
  }
  async function closeStudy(){
    if(!study.open||study.classList.contains('closing'))return;
@@ -117,7 +118,7 @@
  study.addEventListener('cancel',event=>{event.preventDefault();closeStudy();});
  study.addEventListener('click',event=>{if(event.target===study)closeStudy();});
  study.addEventListener('close',()=>{
-   study.classList.remove('closing');
+   study.classList.remove('entering','closing');
    document.body.classList.remove('study-open');
    studyTrigger.setAttribute('aria-expanded','false');
    studyTrigger.focus({preventScroll:true});

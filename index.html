@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101013"><title>再下一层 · 精灵探险</title>
-<link rel="icon" href="assets/ui/compass.png"><link rel="stylesheet" href="screen.css">
+<link rel="icon" href="assets/ui/compass.png"><link rel="stylesheet" href="screen.css?v=drawer-2">
 </head><body><div class="device">
 <header class="mast">
  <div class="identity"><div class="emblem"><img src="assets/ui/compass.png" alt=""></div><div><h1>再下一层</h1><div id="journey" class="quiet">精灵探险手册</div></div></div>
@@ -27,10 +27,10 @@
 </main>
 <nav class="dock" aria-label="游戏导航"><button data-tab="field" aria-current="page"><img src="assets/ui/compass.png" alt="">探险</button><button data-tab="skills" aria-haspopup="dialog" aria-controls="study" aria-expanded="false"><img src="assets/ui/leaf.png" alt="">研习</button><button data-tab="guide"><img src="assets/ui/book.png" alt="">图鉴</button><button data-tab="log"><img src="assets/ui/scroll.png" alt="">记录</button></nav>
 </div><dialog id="sheet"><div class="dialog-head"><h2 id="sheet-title"></h2><button id="close" aria-label="关闭">×</button></div><div id="sheet-body"></div></dialog>
-<dialog id="study" aria-labelledby="study-title">
+<dialog id="study" aria-labelledby="study-title" autofocus>
  <section class="study-panel">
   <header class="study-head">
-   <div class="study-heading"><h2 id="study-title">营地技能树</h2><button id="study-close" aria-label="关闭研习" autofocus>×</button></div>
+   <div class="study-heading"><h2 id="study-title">营地技能树</h2><button id="study-close" aria-label="关闭研习">×</button></div>
    <div class="study-meta"><span id="learned"></span><span class="gold-balance"><img src="assets/ui/coin.png" alt="营地金币"><b id="study-gold">0</b></span></div>
   </header>
   <div class="study-branches" id="branches" role="group" aria-label="技能分支"></div>
@@ -76,5 +76,5 @@
 <script src="game/game/fx.js"></script>
 <script src="game/game/save.js"></script>
 <script src="game/game/main.js"></script>
-<script src="screen.js"></script>
+<script src="screen.js?v=drawer-2"></script>
 </body></html>
