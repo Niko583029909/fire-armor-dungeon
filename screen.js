@@ -3,14 +3,26 @@
  const el=id=>document.getElementById(id);
  const pageNames=['field','guide','log'];
  const sheet=el('sheet'), sheetBody=el('sheet-body');
+ const revival=el('revival');
  const study=el('study'), studyTrigger=document.querySelector('[data-tab="skills"]');
  const stage=el('viewport'), smallCanvas=el('raster'), ctx=smallCanvas.getContext('2d',{alpha:false});
+ const overview={camp:false,run:false};
+ let stageWidth=360,stageHeight=244;
+ new ResizeObserver(([entry])=>{
+   const {width,height}=entry.contentRect;
+   if(!width||!height)return;
+   stageWidth=width;stageHeight=height;
+   const scale=Math.min(width/W,height/H);
+   stage.style.setProperty('--overview-width',W*scale+'px');
+   stage.style.setProperty('--overview-height',H*scale+'px');
+   zoomInitialized=false;
+ }).observe(stage);
  const buffer=document.createElement('canvas');buffer.width=W;buffer.height=H;
  const source=buffer.getContext('2d'), rgba=new Uint8ClampedArray(W*H*4), words=new Uint32Array(rgba.buffer);
  const pixels=new ImageData(rgba,W,H);
  
  const typeColor={草:'#cbdcbc',火:'#f1ccaf',水:'#c0dfde',雷:'#efdfa5',岩:'#dbcfb8',冰:'#cce2ed',幽:'#d7cbe6',风:'#cce4d8'};
- let tab='field', filter='全部', mapView=false, lastTime=0, lastUI=0, lastPhase='', liveGodot=false, lastMode='', focusAction='', toast='', toastUntil=0;
+ let tab='field', filter='全部', lastTime=0, lastUI=0, lastPhase='', liveGodot=false, lastMode='', focusAction='', toast='', toastUntil=0;
  let seenDirty=false, zoomInitialized=false, camX=0,camY=0, camW=360, camH=244, cameraKey='', listSignature='', renderedVersion=-1;
  const paper=new Uint32Array(W*H);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
@@ -68,7 +80,7 @@
  function confirmReset(){showSheet('重置角色进度？');sheetBody.append(mk('p','','金币、技能和起始楼层都会重置，已有回放会保留。'),btn('保留进度','sheet-action',()=>sheet.close()),btn('确认重置','minor-btn',()=>{UI.actions.reset();nativeFrame.home=null;Field.lastTrip=null;Field.seen.clear();Vault.write('floor-atlas.seen',[]);sheet.close();paint();}));}
  el('settings').onclick=panelSettings;
  el('rate').onclick=()=>{if(Game.changingRoom)return;Sfx.wake();UI.actions.speed();paint();};
- el('zoom').onclick=()=>{mapView=!mapView;zoomInitialized=false;el('zoom').setAttribute('aria-pressed',String(mapView));el('zoom').setAttribute('aria-label',mapView?'切换近景':'切换全景');};
+ el('zoom').onclick=()=>{overview[Game.mode]=!overview[Game.mode];zoomInitialized=false;paint();};
  el('start-floor').onclick=()=>{
    if(Game.mode!=='camp')return;
    showSheet('选择起始楼层');sheetBody.append(mk('p','small','到达第 6、11、16 层等新据点后，下次可以直接从那里出发。'));
@@ -88,6 +100,13 @@
    paint();
  }
  el('primary').onclick=()=>act(focusAction);el('minor').onclick=()=>act('leave');
+ function finishReviveChoice(action){
+   if(Game.watching||run()?.phase!=='reviveChoice')return;
+   Sfx.wake();UI.actions[action]();paint();
+ }
+ el('revival-accept').onclick=()=>finishReviveChoice('revive');
+ el('revival-end').onclick=()=>finishReviveChoice('endRun');
+ revival.addEventListener('cancel',event=>event.preventDefault());
  function chips(host,items,current,onchoose){host.replaceChildren();for(const [id,text] of items){const b=btn(text,id===current?'on':'',()=>onchoose(id));b.setAttribute('aria-pressed',String(id===current));host.append(b);}}
  const skillName=id=>({edge:'合击训练',leech:'汲能一击',wolf:'巡风狐',bone:'瓷角',hide:'耐力训练'}[id]||actorNames(ZH.SKILLS[id][0]));
  function desc(id,n){
@@ -286,15 +305,24 @@
  }
  function paint(){
    const s=state(),r=run(),o=Field.options, replay=Game.watching;
+   if(r?.phase==='reviveChoice'&&!replay&&!revival.open){
+     setText('revival-floor','地下 '+r.floor+' 层');
+     el('revival-portrait').style.backgroundImage='url(assets/plates/'+(Field.armor==='moon'?'hero_moon':'hero')+'.png)';
+     revival.showModal();
+   }else if(revival.open&&r?.phase!=='reviveChoice')revival.close();
    if(nativeFrame.home){Field.lastTrip=nativeFrame.home;nativeFrame.home=null;}
    setText('bank',num(s.gold));setText('journey',r?(replay?'回放 · ':'探险中 · ')+'第 '+r.floor+' 层':'精灵探险 · 第 '+(s.runs+1)+' 次出征');
+   document.body.classList.toggle('fighting',tab==='field'&&!!r);
    if(tab!=='field'){
     const signature=[tab,s.gold,s.runs,Object.keys(s.levels).length,Field.seen.size,Field.version,Recordings.all.length].join('/');
     if(signature!==listSignature){listSignature=signature;({guide:guidePage,log:logsPage})[tab]();}
     return;
    }
    if(study.open)refreshStudy();
-   document.body.classList.toggle('fighting',!!r);stage.classList.toggle('overview',mapView);
+   const mapView=overview[Game.mode];
+   stage.classList.toggle('overview',mapView);
+   const zoom=el('zoom'),zoomLabel=mapView?'切换近景':'切换全景';
+   zoom.setAttribute('aria-pressed',String(mapView));zoom.setAttribute('aria-label',zoomLabel);zoom.title=zoomLabel;
    el('party').hidden=!!r;el('start-floor').hidden=!!r;
    setText('start-floor','起始层 · '+s.start);setText('rate',o.speed+' 倍速');
    setText('zone-code',r?'地下 '+String(r.floor).padStart(2,'0'):'地表');
@@ -306,7 +334,7 @@
    setText('trainer',heroName);
    setText('vital-detail',r?'同行 '+speciesName(Field.replayParty||Field.party)+'　·　随身 '+num(r.carried)+' 金币':'同行 '+speciesName(Field.party)+'　·　合击 '+num(h.dmg));
    setText('field-meta',r?'波次 '+r.wave+' / '+r.plan.waves.length+'　'+clock(r.tick):'最深记录　'+s.best+' 层');
-   setText('field-state',r?({fight:'自动战斗',cleared:'本层已肃清',descending:'前往阶梯',transition:'正在下楼',over:'探险结束',dying:'力竭倒下'}[r.phase]||'探索中'):'营地整备');
+   setText('field-state',r?({fight:'自动战斗',cleared:'本层已肃清',descending:'前往阶梯',transition:'正在下楼',over:'探险结束',dying:'力竭倒下',reviveChoice:'等待复活'}[r.phase]||'探索中'):'营地整备');
    const clear=r?.phase==='cleared',fight=r?.phase==='fight',busy=Game.changingRoom;
    const a=el('primary'),minor=el('minor');
    focusAction=!r?'enter':replay?'stop':clear?'next':'auto';
@@ -331,16 +359,29 @@
    setText('message',message);
  }
  function advance(dt){
-   const frozen=!!(run()&&(tab!=='field'||sheet.open||study.open))||document.hidden;
+   const frozen=!!(run()&&(tab!=='field'||sheet.open||study.open||revival.open))||document.hidden;
    if(frozen&&!Game.changingRoom)return;
    Game.advance(Math.min(.075,Math.max(0,dt)));
    const r=run();
    if(r&&!Game.watching){for(const e of r.ents)if(e.team===1&&fieldEntry(e.kind)&&!Field.seen.has(e.kind)){Field.seen.add(e.kind);seenDirty=true;}}
    if(seenDirty){Vault.write('floor-atlas.seen',[...Field.seen]);seenDirty=false;}
-   const cameraID=Game.mode+'-'+(r?.floor||0)+'-'+mapView;
-   const w=mapView?360:r?234:297,h=w*244/360;
+   const mapView=overview[Game.mode],cameraID=Game.mode+'-'+(r?.floor||0)+'-'+mapView;
+   let w=mapView?W:297,h=r&&mapView?H:w*244/360;
    let cx=W/2,cy=H/2+3;
-   if(r&&!mapView){const p=project(r.hero.x,r.hero.y,1.0);cx=p.sx;cy=p.sy-5;}
+   if(r&&!mapView){
+     // Use the visible portrait aspect for both rendering backends.
+     const aspect=stageWidth/stageHeight;
+     w=Math.min(clampN(80+.15*stageWidth,128,158),H*aspect);
+     h=w/aspect;
+     const hero=r.hero,p=project(hero.x,hero.y,hero.z+1.65);
+     cx=p.sx;cy=p.sy;
+     const foe=hero.foe;
+     if(foe&&!foe.dead&&r.phase==='fight'){
+       const target=project(foe.x,foe.y,foe.z+.8);
+       cx+=clampN((target.sx-cx)*.32,-w*.15,w*.15);
+       cy+=clampN((target.sy-cy)*.32,-h*.12,h*.12);
+     }
+   }
    const tx=clampN(cx-w/2,0,W-w),ty=clampN(cy-h/2,0,H-h);
    if(cameraID!==cameraKey||!zoomInitialized){camX=tx;camY=ty;zoomInitialized=true;cameraKey=cameraID;}
    else{const gain=1-Math.exp(-dt*8);camX+=(tx-camX)*gain;camY+=(ty-camY)*gain;}
@@ -361,7 +402,7 @@
    cameraX:0,cameraY:0,cameraW:360,cameraH:244,
    drawGodot(delta){
      if(document.hidden)return null;
-     if(tab!=='field'||((sheet.open||study.open)&&run())){if(Game.changingRoom)advance(delta);return null;}
+     if(tab!=='field'||((sheet.open||study.open||revival.open)&&run())){if(Game.changingRoom)advance(delta);return null;}
      if(!liveGodot){liveGodot=true;stage.classList.add('engine-on');}
      advance(delta);
      [this.cameraX,this.cameraY,this.cameraW,this.cameraH]=camera();
@@ -382,7 +423,7 @@
    document.head.append(js);
  }
  document.addEventListener('visibilitychange',()=>{lastTime=performance.now();if(document.hidden)Sfx.context?.suspend();else if(Sfx.context?.state==='suspended')Sfx.context.resume().catch(()=>{});});
- document.addEventListener('keydown',e=>{if(e.repeat||sheet.open||study.open||tab!=='field'||['BUTTON','SELECT','INPUT'].includes(e.target.tagName))return;
+ document.addEventListener('keydown',e=>{if(e.repeat||sheet.open||study.open||revival.open||tab!=='field'||['BUTTON','SELECT','INPUT'].includes(e.target.tagName))return;
    if(e.code==='Space'&&(!run()||run().phase==='cleared')){e.preventDefault();act(focusAction);}
    if(e.code==='Escape'&&run()?.phase==='cleared')act('leave');
  });

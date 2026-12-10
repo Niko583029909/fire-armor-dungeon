@@ -12,10 +12,9 @@ const Recorder = (() => {
   function event(run, type, ...args) { if (rec) tele.event(run, type, ...args); }
   function tick(run) { if (rec) tele.tick(run); }
 
-  // what: 'descend', 'leave' (bank the loot on a cleared floor) or 'flee' (run from a fight).
   // Call it before the sim acts on the choice, so the tick is the one the choice applies from.
   function decision(run, what) {
-    if (rec) rec.decisions.push({ floor: run.floor, tick: run.tick, since: run.tick - (what === 'flee' ? run.floorTick : run.clearTick), do: what });
+    if (rec) rec.decisions.push({ floor: run.floor, tick: run.tick, since: run.tick - (what === 'leave' || what === 'descend' ? run.clearTick : run.floorTick), do: what });
   }
   // the sim refused the choice just recorded
   function retract() { if (rec) rec.decisions.pop(); }

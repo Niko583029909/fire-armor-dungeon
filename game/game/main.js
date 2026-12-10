@@ -36,7 +36,7 @@ const Game = (() => {
   function scene() {
     if (mode !== 'run') return { place: 'camp' };
     const R = Sim.run, h = R.hero;
-    return { place: 'run', floor: R.floor, boss: !!(R.plan && R.plan.boss), phase: R.phase, hp: h.hp / h.maxHp, fallen: R.phase === 'dying' || !!(R.result && R.result.kind === 'dead'), won: !!ending };
+    return { place: 'run', floor: R.floor, boss: !!(R.plan && R.plan.boss), phase: R.phase, hp: h.hp / h.maxHp, fallen: R.phase === 'dying' || R.phase === 'reviveChoice' || !!(R.result && R.result.kind === 'dead'), won: !!ending };
   }
   const campLine = () => (state.refund ? `The shop is now a skill tree. What you had spent came back as gold: ◆ ${formatAmount(state.refund)} to spend again.`
     : state.runs ? 'Spend your loot, then go back down.' : 'Your hero fights on his own. You decide when to turn back.');
@@ -147,13 +147,13 @@ const Game = (() => {
         Recorder.begin({ party:Field.party, armor:Field.armor, career: state.career, run: state.runs, at: new Date().toISOString(), seed, levels: runLevels, start, best: state.best, bank: state.gold, bought: state.bought });
         state.bought = [];
       }
-      Sim.start(runLevels, start, seed);
+      Sim.start(runLevels, start, seed, !rec || rec.rules !== Replay.rulesId(4));
       Scenes.dungeon(Sim.run.floor);
       Effects.setCoinTarget(Sim.run.hero, () => Sfx.play('coin'));
       UI.status(rec ? `Replaying run ${rec.run}. Its choices are made for you.` : 'Clear the floor, then choose: bank the loot, or risk it one floor deeper.');
     });
   }
-  const watch = rec => { if (rec && rec.rules === Replay.rulesId()) beginRun(rec); };
+  const watch = rec => { if (Replay.compatible(rec)) beginRun(rec); };
 
   function onSim(type, ...a) {
     ArmorMotion.event(type,a[0],Sim.run.t);
@@ -174,6 +174,7 @@ const Game = (() => {
       Sfx.play('descend');
       wipeTo(() => { Sim.nextFloor(); Scenes.dungeon(Sim.run.floor); Effects.clear(); if (!watching) UI.status(''); });
     } else if (type === 'dead') fall = { from: Sim.run.dieT, held: 0 };
+    else if (type === 'revive') fall = null;
     else if (type === 'over') finishRun(a[0]);
   }
   function finishRun(result) {
@@ -235,6 +236,7 @@ const Game = (() => {
         const rate = speed();
         acc += dt * (R.phase === 'dying' ? FALL_PACE : rate);
         for (let n = 0; acc >= STEP && n < 6 + rate * 3 && live(); n++) {
+          if (R.phase === 'reviveChoice' && !watching) { acc = 0; break; }
           if (watching) follow(R); else autoDescend(R);
           if (!live()) break;
           Sim.step(STEP); Recorder.tick(R); FX.update(STEP, R.ents, R, view());
@@ -293,7 +295,8 @@ const Game = (() => {
     Sim.on(onSim);
     Sfx.setMuted(state.muted);
     UI.init({
-      buy, descend, leave, flag, watch, point: () => Sfx.play('point'), enter: () => beginRun(null), back: toCamp,
+      buy, descend, leave, flag, watch, revive: () => choose('revive'), endRun: () => choose('endRun'),
+      point: () => Sfx.play('point'), enter: () => beginRun(null), back: toCamp,
       start: f => { state.start = f; save(); shop(); },
       speed: () => { if (watching) watchSpeed = (watchSpeed + 1) % WATCH_SPEEDS.length; else { state.speed = state.speed % 3 + 1; save(); } tools(); },
       auto: () => { state.auto = AUTO[(AUTO.indexOf(state.auto) + 1) % AUTO.length]; save(); tools(); },

@@ -30,11 +30,55 @@ dialog::backdrop{background:#07060ac2}.dialog-head{padding:13px 16px;background:
 @media(max-width:355px){.mast{margin-inline:10px}main{padding-inline:9px}.lineup{gap:3px}.spec-card b{font-size:12px}.dock{padding-inline:6px}.identity{gap:5px}}
 
 
-.fighting .viewport:not(.overview){aspect-ratio:1/.95;overflow:hidden}
-.fighting .viewport:not(.overview) canvas{inset:0 auto 0 50%;width:auto;height:100%;aspect-ratio:360/244;transform:translateX(-50%)}
+/* Give the remaining screen height to the live arena after laying out its controls. */
+body.fighting{--battle-height:100dvh;min-height:var(--battle-height)}
+.fighting .device{height:var(--battle-height);min-height:0}
+.fighting .mast{display:none}
+.fighting main{display:flex;flex-direction:column;min-height:0;padding:0}
+.fighting #field-page{
+  flex:1;display:grid;min-height:0;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(210px,1fr);grid-auto-rows:max-content;gap:6px 0;
+}
+.fighting .board{
+  grid-area:1/1;display:flex;flex-direction:column;min-height:0;
+  border:0;border-bottom:1px solid #514952;border-radius:0;box-shadow:none;
+}
+.fighting .viewport{flex:1;min-height:0;aspect-ratio:auto}
+.fighting .viewport.overview canvas{
+  width:var(--overview-width,100%);height:var(--overview-height,auto);
+  top:50%;left:50%;transform:translate(-50%,-50%);
+}
+.fighting .map-head{inset:calc(6px + env(safe-area-inset-top)) 8px auto;align-items:center}
+.fighting .map-head>div{padding:4px 6px;gap:5px}
+.fighting .map-head .icon-btn{width:42px;height:42px}
+.fighting .map-foot{
+  position:absolute;inset:auto 0 0;padding:14px 10px 5px;pointer-events:none;
+  background:linear-gradient(transparent,#151219eb);text-shadow:0 1px 2px #000;
+}
+.fighting .field-options{
+  grid-area:1/1;align-self:start;justify-self:end;z-index:2;gap:4px;
+  margin:calc(6px + env(safe-area-inset-top)) 54px 0 0;
+}
+.fighting .field-options button{height:42px;min-width:42px;padding:0 6px;background:#24212aef}
+.fighting .field-options #settings{font-size:0}
+.fighting .field-options #settings img{width:17px;margin:0}
+.fighting .team,.fighting #intel,.fighting .actions,.fighting .message{grid-column:1;margin-inline:9px}
+.fighting .team{padding:5px 8px;box-shadow:none}
+.fighting .trainer{width:38px;flex-basis:38px}
+.fighting .actions button{min-height:44px}
+.fighting .dock{flex:none;margin-top:6px}
+@media(min-width:600px){body.fighting{--battle-height:calc(100dvh - 24px)}}
+@media(max-height:680px){
+  .fighting #field-page{row-gap:4px}
+  .fighting .team{padding-block:3px}
+  .fighting .dock{margin-top:4px;padding-top:4px;padding-bottom:max(4px,env(safe-area-inset-bottom))}
+}
+@media(max-height:515px){
+  .fighting .device{height:auto;min-height:var(--battle-height)}
+  .fighting #field-page{grid-template-rows:max(210px,55dvh)}
+}
 .primary.utility{background:#302c33;color:#e7ddcb;font-size:15px;box-shadow:0 2px 0 #100f13}
 .pause-note{font-size:13px;padding:6px 9px;background:#29242c;border-left:3px solid #b29868}
-@media(min-width:600px){.fighting .viewport:not(.overview){aspect-ratio:1/.83}}
 
 #armor-reader{cursor:pointer}#armor-reader:focus-visible{outline:3px solid #f0c580;outline-offset:2px}.turntable:has(.plate[style*="hero"]) .plate{width:190px}
 
@@ -156,3 +200,10 @@ select{background:#252229;border:1px solid var(--line);padding:7px}
 .armor-model{background-color:#302b33;background-image:radial-gradient(#443c46 .7px,transparent .85px);background-size:10px 10px}
 .armor-action{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;color:#d5cbd3}
 .armor-action select{min-width:54%;min-height:40px;color:#f2d5a0}
+#revival{width:min(88vw,350px);padding:20px;border:1px solid #796248;background:#211e25}
+#revival[open]{display:grid;gap:10px}
+.revival-heading{display:flex;align-items:center;gap:12px}
+#revival-portrait{width:58px;background-color:#2e2830;border:1px solid #594b51}
+#revival-floor{font-size:13px;color:#d8b57c}
+#revival-title{font:700 25px/1.4 DungeonSerif,"Songti SC",serif}
+#revival-copy{font-size:15px;line-height:1.6;color:#d4cad4;margin:2px 0 7px}

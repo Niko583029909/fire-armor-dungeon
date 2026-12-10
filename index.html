@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101013"><title>再下一层 · 精灵探险</title>
-<link rel="icon" href="assets/ui/compass.png"><link rel="stylesheet" href="screen.css?v=drawer-2">
+<link rel="icon" href="assets/ui/compass.png"><link rel="stylesheet" href="screen.css?v=revive-4">
 </head><body><div class="device">
 <header class="mast">
  <div class="identity"><div class="emblem"><img src="assets/ui/compass.png" alt=""></div><div><h1>再下一层</h1><div id="journey" class="quiet">精灵探险手册</div></div></div>
@@ -19,7 +19,7 @@
  <section class="team panel" id="armor-reader" role="button" tabindex="0" aria-label="查看主角立体造型"><div class="portrait trainer" role="img" aria-label="火刀大铠"></div><div class="vitals"><div class="vital-title"><span class="role-name"><b id="trainer">火刀大铠</b><small>查看造型</small></span><span id="health-count">100 / 100</span></div><div class="hp-rail" aria-label="训练师与精灵的生命"><i id="hp"></i></div><div id="vital-detail" class="small">与首发精灵并肩作战</div></div></section>
  <div class="combat-detail" id="intel" hidden></div>
  <div class="actions" id="actions"><button id="minor" class="secondary" hidden></button><button id="primary" class="primary" disabled><img src="assets/ui/door.png" alt=""><span>进入地下城</span></button></div>
- <div class="field-options"><button id="start-floor">起始层 · 1</button><button id="rate">1 倍速</button><button id="settings"><img src="assets/ui/settings.png" alt="">设置</button></div>
+ <div class="field-options"><button id="start-floor">起始层 · 1</button><button id="rate">1 倍速</button><button id="settings" aria-label="设置"><img src="assets/ui/settings.png" alt="">设置</button></div>
  <p id="message" class="message" aria-live="polite"></p>
 </section>
 <section class="page" id="guide-page" hidden><div class="page-title"><h2>精灵图鉴</h2><span id="discovered"></span></div><div class="segmented" id="filters"></div><div id="gallery" class="gallery"></div></section>
@@ -45,6 +45,12 @@
   <footer class="study-foot"><p id="skill-condition"></p><button id="study-buy"></button></footer>
  </section>
 </dialog>
+<dialog id="revival" aria-labelledby="revival-title" aria-describedby="revival-copy">
+ <div class="revival-heading"><span class="portrait" id="revival-portrait" aria-hidden="true"></span><div><p id="revival-floor"></p><h2 id="revival-title">力竭倒下</h2></div></div>
+ <p id="revival-copy">本次探险还有一次复活机会。恢复全部生命，在这一层继续战斗。</p>
+ <button type="button" id="revival-accept" class="primary">看广告复活</button>
+ <button type="button" id="revival-end" class="secondary">结束探险</button>
+</dialog>
 <script src="game/bridge.js"></script><script src="game/catalog.js"></script><script src="game/zh.js"></script>
 <script src="game/kit/engine.js"></script>
 <script src="game/kit/rng.js"></script>
@@ -54,10 +60,10 @@
 <script src="game/game/sim/monsters.js"></script>
 <script src="game/game/sim/hero.js"></script>
 <script src="game/game/sim/companions.js"></script>
-<script src="game/game/sim/run.js"></script>
+<script src="game/game/sim/run.js?v=revive-4"></script>
 <script src="game/game/telemetry.js"></script>
-<script src="game/game/replay.js"></script>
-<script src="game/game/recorder.js"></script>
+<script src="game/game/replay.js?v=revive-4"></script>
+<script src="game/game/recorder.js?v=revive-4"></script>
 <script src="game/kit/sound.js"></script>
 <script src="game/game/sounds.js"></script>
 <script src="game/kit/music/scales.js"></script>
@@ -75,6 +81,6 @@
 <script src="game/kit/effects.js"></script>
 <script src="game/game/fx.js"></script>
 <script src="game/game/save.js"></script>
-<script src="game/game/main.js"></script>
-<script src="screen.js?v=drawer-2"></script>
+<script src="game/game/main.js?v=revive-4"></script>
+<script src="screen.js?v=revive-4"></script>
 </body></html>
