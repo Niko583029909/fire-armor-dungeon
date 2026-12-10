@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101013"><title>再下一层 · 精灵探险</title>
+<link rel="icon" href="assets/ui/compass.png"><link rel="stylesheet" href="screen.css">
+</head><body><div class="device">
+<header class="mast">
+ <div class="identity"><div class="emblem"><img src="assets/ui/compass.png" alt=""></div><div><h1>再下一层</h1><div id="journey" class="quiet">精灵探险手册</div></div></div>
+ <div class="wallet"><span>营地金库</span><b><img src="assets/ui/coin.png" alt="金币"><span id="bank">0</span></b></div>
+</header>
+<main>
+<section id="field-page" class="page">
+ <section id="party" class="party panel"><div class="strip-title"><h2>同行精灵</h2><span id="chosen">首发伙伴</span></div><div class="lineup" id="lineup" role="group" aria-label="选择首发精灵"></div></section>
+ <section class="board">
+ <div class="map-head"><div><i id="zone-code">地表</i><h2 id="zone">林间营地</h2></div><button id="zoom" class="icon-btn" aria-label="切换全景" title="切换全景"><img src="assets/ui/zoom.png" alt=""></button></div>
+ <div class="viewport" id="viewport"><canvas id="raster" width="360" height="244" aria-label="实时等距像素战场"></canvas><canvas id="godot" width="360" height="244" aria-label="Godot 等距像素战场" tabindex="-1"></canvas></div>
+ <div class="map-foot"><span id="field-state">营地整备</span><span id="field-meta">最深 1 层</span></div>
+ </section>
+ <section class="team panel" id="armor-reader" role="button" tabindex="0" aria-label="查看主角立体造型"><div class="portrait trainer" role="img" aria-label="火刀大铠"></div><div class="vitals"><div class="vital-title"><span class="role-name"><b id="trainer">火刀大铠</b><small>查看造型</small></span><span id="health-count">100 / 100</span></div><div class="hp-rail" aria-label="训练师与精灵的生命"><i id="hp"></i></div><div id="vital-detail" class="small">与首发精灵并肩作战</div></div></section>
+ <div class="combat-detail" id="intel" hidden></div>
+ <div class="actions" id="actions"><button id="minor" class="secondary" hidden></button><button id="primary" class="primary" disabled><img src="assets/ui/door.png" alt=""><span>进入地下城</span></button></div>
+ <div class="field-options"><button id="start-floor">起始层 · 1</button><button id="rate">1 倍速</button><button id="settings"><img src="assets/ui/settings.png" alt="">设置</button></div>
+ <p id="message" class="message" aria-live="polite"></p>
+</section>
+<section class="page" id="guide-page" hidden><div class="page-title"><h2>精灵图鉴</h2><span id="discovered"></span></div><div class="segmented" id="filters"></div><div id="gallery" class="gallery"></div></section>
+<section class="page" id="log-page" hidden><div class="page-title"><h2>探险记录</h2><span>最近 40 次</span></div><div id="history-list" class="list"></div></section>
+</main>
+<nav class="dock" aria-label="游戏导航"><button data-tab="field" aria-current="page"><img src="assets/ui/compass.png" alt="">探险</button><button data-tab="skills" aria-haspopup="dialog" aria-controls="study" aria-expanded="false"><img src="assets/ui/leaf.png" alt="">研习</button><button data-tab="guide"><img src="assets/ui/book.png" alt="">图鉴</button><button data-tab="log"><img src="assets/ui/scroll.png" alt="">记录</button></nav>
+</div><dialog id="sheet"><div class="dialog-head"><h2 id="sheet-title"></h2><button id="close" aria-label="关闭">×</button></div><div id="sheet-body"></div></dialog>
+<dialog id="study" aria-labelledby="study-title">
+ <section class="study-panel">
+  <header class="study-head">
+   <div class="study-heading"><h2 id="study-title">营地技能树</h2><button id="study-close" aria-label="关闭研习" autofocus>×</button></div>
+   <div class="study-meta"><span id="learned"></span><span class="gold-balance"><img src="assets/ui/coin.png" alt="营地金币"><b id="study-gold">0</b></span></div>
+  </header>
+  <div class="study-branches" id="branches" role="group" aria-label="技能分支"></div>
+  <section class="study-map" aria-label="技能关系图">
+   <div class="tree-window" id="tree-window"><div id="tree-canvas"></div></div>
+   <div class="tree-key"><span class="owned">已研习</span><span class="available">已解锁</span><span class="locked">未解锁</span></div>
+  </section>
+  <section class="study-detail" aria-live="polite">
+   <div class="skill-heading"><h3 id="skill-name"></h3><span id="skill-rank"></span></div>
+   <div id="skill-effects"></div>
+  </section>
+  <footer class="study-foot"><p id="skill-condition"></p><button id="study-buy"></button></footer>
+ </section>
+</dialog>
+<script src="game/bridge.js"></script><script src="game/catalog.js"></script><script src="game/zh.js"></script>
+<script src="game/kit/engine.js"></script>
+<script src="game/kit/rng.js"></script>
+<script src="game/kit/format.js"></script>
+<script src="game/game/data.js"></script>
+<script src="game/game/sim/world.js"></script>
+<script src="game/game/sim/monsters.js"></script>
+<script src="game/game/sim/hero.js"></script>
+<script src="game/game/sim/companions.js"></script>
+<script src="game/game/sim/run.js"></script>
+<script src="game/game/telemetry.js"></script>
+<script src="game/game/replay.js"></script>
+<script src="game/game/recorder.js"></script>
+<script src="game/kit/sound.js"></script>
+<script src="game/game/sounds.js"></script>
+<script src="game/kit/music/scales.js"></script>
+<script src="game/kit/music/composer.js"></script>
+<script src="game/kit/music/chip.js"></script>
+<script src="game/kit/music/sequencer.js"></script>
+<script src="game/game/music/themes.js"></script>
+<script src="game/game/music/director.js"></script>
+<script src="game/kit/scene.js"></script>
+<script src="game/game/scenes.js"></script>
+<script src="game/kit/body.js"></script>
+<script src="game/field-models.js"></script>
+<script src="game/armor-motion.js"></script><script src="game/fire-armor.js"></script>
+<script src="game/game/creatures.js"></script>
+<script src="game/kit/effects.js"></script>
+<script src="game/game/fx.js"></script>
+<script src="game/game/save.js"></script>
+<script src="game/game/main.js"></script>
+<script src="screen.js"></script>
+</body></html>
